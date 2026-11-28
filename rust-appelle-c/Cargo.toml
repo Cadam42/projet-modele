@@ -1,0 +1,13 @@
+[package]
+name = "rust-appelle-c"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+
+[build-dependencies]
+cc = "1.12.0"
+
+[lints]
+workspace = true

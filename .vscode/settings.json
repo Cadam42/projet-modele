@@ -1,0 +1,9 @@
+{
+    // rust-analyzer lance clippy (et non cargo check) : les lints du workspace s'affichent dans l'éditeur.
+    "rust-analyzer.check.command": "clippy",
+    // Formatage à l'enregistrement des fichiers Rust : rust-analyzer appelle rustfmt (avec rustfmt.toml).
+    "[rust]": {
+        "editor.defaultFormatter": "rust-lang.rust-analyzer",
+        "editor.formatOnSave": true
+    }
+}
