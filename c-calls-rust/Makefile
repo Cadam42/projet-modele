@@ -1,9 +1,9 @@
-# Joue le rôle du build C existant : il fait construire le module Rust par cargo,
-# puis lie le .a produit dans l'application C.
+# Plays the role of the existing C build: it has cargo build the Rust module,
+# then links the resulting .a into the C application.
 CC := cc
-# Le workspace est à la racine du dépôt, donc target/ aussi.
+# The workspace is at the repository root, so target/ is too.
 LIB := ../target/debug/libapi_c.a
-# Bibliothèques système dont le .a Rust a besoin
+# System libraries the Rust .a needs
 # (cargo rustc --lib --crate-type staticlib -- --print native-static-libs).
 LIBS_SYS := -lgcc_s -lutil -lrt -lpthread -lm -ldl -lc
 

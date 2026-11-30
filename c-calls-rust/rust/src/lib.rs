@@ -1,8 +1,8 @@
-//! Fonctions Rust exportées pour l'application C. Header : `include/api_c.h`.
+//! Rust functions exported to the C application. Header: `include/api_c.h`.
 
 use std::ffi::c_char;
 
-/// Code de retour des fonctions exportées.
+/// Return code of the exported functions.
 #[repr(C)]
 pub enum Status {
     Ok = 0,
@@ -10,7 +10,7 @@ pub enum Status {
 }
 
 /// # Safety
-/// Si `res` n'est pas nul, il doit pointer sur un `int32_t` valide et modifiable.
+/// If `res` is not null, it must point to a valid, writable `int32_t`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rust_add(a: i32, b: i32, res: *mut i32) -> Status {
     if res.is_null() {
@@ -18,8 +18,8 @@ pub unsafe extern "C" fn rust_add(a: i32, b: i32, res: *mut i32) -> Status {
     }
     match a.checked_add(b) {
         Some(r) => {
-            // SAFETY: `res` est non nul (vérifié plus haut) ; valide, aligné et
-            // modifiable d'après le contrat `# Safety` de la fonction.
+            // SAFETY: `res` is non-null (checked above); valid, aligned and
+            // writable according to the `# Safety` contract of the function.
             unsafe { *res = r };
             Status::Ok
         }

@@ -1,24 +1,24 @@
 [graph]
-# Ne contrôler que les cibles qu'on compile vraiment (pas les dépendances Windows/macOS).
+# Only check the targets we actually build (not the Windows/macOS dependencies).
 targets = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]
 
 [advisories]
-# Refuser aussi les versions retirées (yanked) de crates.io.
+# Also reject yanked versions from crates.io.
 yanked = "deny"
 
 [licenses]
-# Licences acceptées pour les dépendances ; à valider avec leur service juridique.
+# Licenses accepted for dependencies; to be validated with the legal department.
 allow = ["MIT", "Apache-2.0"]
-# Nos propres crates ne sont pas publiées : pas de licence à contrôler.
+# Our own crates are not published: no license to check.
 private = { ignore = true }
 
 [bans]
-# Une seule version par crate : moins de code à auditer.
+# One version per crate: less code to audit.
 multiple-versions = "deny"
-# Interdire les dépendances en version "*".
+# Forbid dependencies with a "*" version.
 wildcards = "deny"
 
 [sources]
-# Seulement crates.io : pas de registre ni de dépôt git inconnu.
+# crates.io only: no unknown registry or git repository.
 unknown-registry = "deny"
 unknown-git = "deny"

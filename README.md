@@ -4,14 +4,14 @@ Dépôt de départ pour un projet Rust qui cohabite avec du code C : toolchain f
 
 ```
 projet-modele/
-├─ rust-appelle-c/     du Rust qui réutilise une bibliothèque C existante
-├─ c-appelle-rust/     une application C (Makefile) qui intègre un module Rust (voir son README)
-├─ ci/verifier.sh      tous les contrôles qualité, en local comme en CI
-├─ Cargo.toml          workspace : réglages communs aux deux parties Rust, dont les lints
+├─ rust-calls-c/      du Rust qui réutilise une bibliothèque C existante
+├─ c-calls-rust/      une application C (Makefile) qui intègre un module Rust (voir son README)
+├─ ci/verify.sh       tous les contrôles qualité, en local comme en CI
+├─ Cargo.toml         workspace : réglages communs aux deux parties Rust, dont les lints
 ├─ rust-toolchain.toml version de Rust figée et composants nécessaires
-├─ rustfmt.toml        formatage
-├─ clippy.toml         réglages des lints
-└─ deny.toml           règles sur les dépendances
+├─ rustfmt.toml       formatage
+├─ clippy.toml        réglages des lints
+└─ deny.toml          règles sur les dépendances
 ```
 
 Le dépôt se compile et se teste sur le PC (Linux x86_64). La compilation pour la cible embarquée viendra dans une version suivante.
@@ -51,10 +51,10 @@ cargo install cargo-llvm-cov --version 0.9.2 --locked
 **4. Vérifier l'installation** : tous les contrôles doivent passer.
 
 ```bash
-./ci/verifier.sh
+./ci/verify.sh
 ```
 
-La dernière ligne affichée est `== Tout est vert`.
+La dernière ligne affichée est `== All green`.
 
 **5. Éditeur** : VS Code avec l'extension `rust-analyzer` (et, sous Windows, l'extension WSL, en ouvrant le dossier depuis WSL). Le dossier `.vscode/` règle rust-analyzer pour afficher les lints clippy en direct.
 
@@ -65,40 +65,40 @@ Depuis la racine :
 | Pour | Commande |
 |---|---|
 | tout compiler | `cargo build` |
-| lancer la démo Rust → C | `cargo run -p rust-appelle-c` |
-| lancer la démo C → Rust | `make -C c-appelle-rust run` |
+| lancer la démo Rust → C | `cargo run -p rust-calls-c` |
+| lancer la démo C → Rust | `make -C c-calls-rust run` |
 | tous les tests | `cargo test` |
-| les tests d'une crate, d'un fichier, un test | `cargo test -p api-c`, `cargo test -p api-c --test api`, `cargo test addition_ok` |
+| les tests d'une crate, d'un fichier, un test | `cargo test -p api-c`, `cargo test -p api-c --test api`, `cargo test add_ok` |
 | formater le code | `cargo fmt` |
 | les lints | `cargo clippy --all-targets` |
 | la couverture, rapport HTML | `cargo llvm-cov --workspace --html` (dans `target/llvm-cov/html/`) |
 | les dépendances | `cargo deny check` |
-| tout, avant de pousser | `./ci/verifier.sh` |
+| tout, avant de pousser | `./ci/verify.sh` |
 
 ## Règles du projet
 
-Elles sont vérifiées automatiquement par `ci/verifier.sh`.
+Elles sont vérifiées automatiquement par `ci/verify.sh`.
 
 - **Code formaté** par `cargo fmt`. On ne discute pas la mise en forme en revue.
 - **Chaque bloc `unsafe` est précédé d'un `// SAFETY:`** qui explique pourquoi il est correct. Chaque `unsafe fn` documente son contrat dans une section `/// # Safety`.
 - **Pas de panique dans le code livré** : pas de `unwrap()`, `expect()` ni `panic!` hors des tests. Une fonction appelée depuis le C renvoie un code d'erreur.
 - **Arithmétique vérifiée** : `checked_add` et équivalents plutôt que `+` quand le résultat peut déborder.
 - **Dépendances** : seulement crates.io, licences de la liste de `deny.toml`, aucune vulnérabilité connue.
-- **Interface C** : le header de `c-appelle-rust` est écrit à la main et se met à jour dans le même commit que le code Rust (voir `c-appelle-rust/README.md`).
+- **Interface C** : le header de `c-calls-rust` est écrit à la main et se met à jour dans le même commit que le code Rust (voir `c-calls-rust/README.md`).
 
 Les lints sont réglés dans `Cargo.toml` (section `[workspace.lints]`), avec une ligne d'explication pour chacun.
 
 ## Intégration continue
 
-Le job de CI se résume à lancer `./ci/verifier.sh` sur une machine où l'installation ci-dessus a été faite, en général dans une image préparée une fois pour toutes. Le script s'arrête au premier contrôle qui échoue, avec un code de retour non nul, ce que tous les systèmes de CI savent interpréter.
+Le job de CI se résume à lancer `./ci/verify.sh` sur une machine où l'installation ci-dessus a été faite, en général dans une image préparée une fois pour toutes. Le script s'arrête au premier contrôle qui échoue, avec un code de retour non nul, ce que tous les systèmes de CI savent interpréter.
 
 Exemple pour GitLab CI (`.gitlab-ci.yml`) :
 
 ```yaml
-verifier:
+verify:
   image: <image-avec-les-outils-de-l-installation>
   script:
-    - ./ci/verifier.sh
+    - ./ci/verify.sh
 ```
 
 Exemple pour Jenkins (`Jenkinsfile`) :
@@ -107,7 +107,7 @@ Exemple pour Jenkins (`Jenkinsfile`) :
 pipeline {
     agent { label '<agent-avec-les-outils>' }
     stages {
-        stage('Vérifier') { steps { sh './ci/verifier.sh' } }
+        stage('Verify') { steps { sh './ci/verify.sh' } }
     }
 }
 ```

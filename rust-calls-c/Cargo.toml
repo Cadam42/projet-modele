@@ -1,5 +1,5 @@
 [package]
-name = "rust-appelle-c"
+name = "rust-calls-c"
 publish = false
 version.workspace = true
 edition.workspace = true

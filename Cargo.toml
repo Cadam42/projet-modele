@@ -1,25 +1,25 @@
 [workspace]
 resolver = "3"
-members = ["rust-appelle-c", "c-appelle-rust/rust"]
+members = ["rust-calls-c", "c-calls-rust/rust"]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
 
 [workspace.lints.rust]
-# Dans une `unsafe fn`, chaque opération dangereuse doit quand même être dans un bloc `unsafe`
+# In an `unsafe fn`, every dangerous operation must still be inside an `unsafe` block
 unsafe_op_in_unsafe_fn = "deny"
 
 [workspace.lints.clippy]
-# Tout bloc `unsafe` doit être précédé d'un `// SAFETY:` qui dit pourquoi il est correct.
+# Every `unsafe` block must be preceded by a `// SAFETY:` comment saying why it is correct.
 undocumented_unsafe_blocks = "deny"
-# Une seule opération dangereuse par bloc `unsafe` : une justification par opération.
+# One dangerous operation per `unsafe` block: one justification per operation.
 multiple_unsafe_ops_per_block = "deny"
-# `.unwrap()` arrête le programme (panique) si la valeur est absente ou en erreur.
+# `.unwrap()` stops the program (panic) if the value is absent or an error.
 unwrap_used = "warn"
-# Pareil pour `.expect()`, qui panique avec un message.
+# Same for `.expect()`, which panics with a message.
 expect_used = "warn"
-# `panic!` explicite : arrêt du programme ; une panique qui sort d'une fonction `extern "C"` fait un abort.
+# Explicit `panic!`: stops the program; a panic escaping an `extern "C"` function causes an abort.
 panic = "warn"
-# Opérations (`+`, `-`, `*`, `/`…) qui peuvent déborder ou paniquer : préférer `checked_*`.
+# Operations (`+`, `-`, `*`, `/`...) that can overflow or panic: prefer `checked_*`.
 arithmetic_side_effects = "warn"

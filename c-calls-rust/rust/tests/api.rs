@@ -1,13 +1,13 @@
-// Tests d'intégration
+// Integration tests
 
 use std::ffi::CStr;
 
 use api_c::{Status, rust_add, rust_hello};
 
 #[test]
-fn addition_ok() {
+fn add_ok() {
     let mut r = 0;
-    // SAFETY: `&mut r` est un pointeur valide et modifiable vers un i32.
+    // SAFETY: `&mut r` is a valid, writable pointer to an i32.
     let s = unsafe { rust_add(5, 2, &mut r) };
     assert!(matches!(s, Status::Ok));
     assert_eq!(r, 7);
@@ -22,16 +22,16 @@ fn rust_hello_test() {
 }
 
 #[test]
-fn addition_overflow() {
+fn add_overflow() {
     let mut r = 0;
-    // SAFETY: `&mut r` est un pointeur valide et modifiable vers un i32.
+    // SAFETY: `&mut r` is a valid, writable pointer to an i32.
     let s = unsafe { rust_add(1, i32::MAX, &mut r) };
     assert!(matches!(s, Status::Err));
 }
 
 #[test]
-fn addition_null_ptr() {
-    // SAFETY: le contrat de rust_add autorise un pointeur null
+fn add_null_ptr() {
+    // SAFETY: the contract of rust_add allows a null pointer
     let s = unsafe { rust_add(1, 5, std::ptr::null_mut()) };
     assert!(matches!(s, Status::Err));
 }

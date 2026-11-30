@@ -1,0 +1,32 @@
+//! Safe wrapper around the existing C library (`c/`).
+
+unsafe extern "C" {
+    /// See `c/sum.h`.
+    fn hc_sum(data: *const u8, len: usize) -> u32;
+}
+
+/// Checksum of a frame: sum of the bytes, modulo 2^32.
+pub fn sum(data: &[u8]) -> u32 {
+    // SAFETY: `data.as_ptr()` is readable for `data.len()` bytes, and hc_sum only reads.
+    unsafe { hc_sum(data.as_ptr(), data.len()) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sum_empty() {
+        assert_eq!(sum(&[]), 0);
+    }
+
+    #[test]
+    fn sum_simple() {
+        assert_eq!(sum(&[1, 2, 3, 255]), 261);
+    }
+
+    #[test]
+    fn sum_large() {
+        assert_eq!(sum(&[255; 300]), 76_500);
+    }
+}

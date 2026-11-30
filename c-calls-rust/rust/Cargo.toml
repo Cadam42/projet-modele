@@ -1,0 +1,17 @@
+[package]
+name = "api-c"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+
+[lib]
+# staticlib: the .a that the C application links; rlib: for the Rust tests.
+crate-type = ["staticlib", "rlib"]
+# No unit tests here (tests/ only): an empty test binary duplicates the exported functions
+# and makes cargo-llvm-cov pick the wrong copy, which wrongly lowers the coverage.
+test = false
+
+[lints]
+workspace = true

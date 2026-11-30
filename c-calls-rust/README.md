@@ -1,9 +1,9 @@
-# c-appelle-rust : une application C qui appelle du Rust
+# c-calls-rust : une application C qui appelle du Rust
 
 Ce dossier joue le rôle d'un projet C existant, avec son propre build (ici un `Makefile`), dans lequel on ajoute un module écrit en Rust. Le module est compilé en bibliothèque statique (`.a`) que l'application C lie comme n'importe quelle autre bibliothèque.
 
 ```
-c-appelle-rust/
+c-calls-rust/
 ├─ Makefile              le build C : fait construire le module Rust par cargo, puis lie le .a
 ├─ c/main.c              l'application C
 └─ rust/
@@ -48,10 +48,10 @@ Créer `rust/cbindgen.toml` :
 ```toml
 language = "C"
 pragma_once = true
-cpp_compat = true          # gardes extern "C" pour un appelant C++
+cpp_compat = true          # extern "C" guards for a C++ caller
 
 [enum]
-prefix_with_name = true    # Status::Ok devient Status_Ok
+prefix_with_name = true    # Status::Ok becomes Status_Ok
 ```
 
 Générer le header, depuis `rust/` :
