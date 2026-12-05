@@ -11,8 +11,11 @@ cargo fmt --check
 echo "== Lints"
 cargo clippy --locked --all-targets -- -D warnings
 
-echo "== Tests"
+echo "== Tests (unit, integration and doctests: the examples in the /// comments)"
 cargo test --locked
+
+echo "== Documentation (fails on a broken link in a /// comment)"
+RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps
 
 echo "== Coverage (starting threshold: 80 % of lines)"
 cargo llvm-cov --locked --workspace --fail-under-lines 80

@@ -6,6 +6,15 @@ unsafe extern "C" {
 }
 
 /// Checksum of a frame: sum of the bytes, modulo 2^32.
+///
+/// # Examples
+///
+/// The example below is a doctest: `cargo test` compiles and runs it.
+///
+/// ```
+/// assert_eq!(rust_calls_c::sum(&[0x01, 0x02, 0x03, 0xFF]), 261);
+/// assert_eq!(rust_calls_c::sum(&[]), 0);
+/// ```
 pub fn sum(data: &[u8]) -> u32 {
     // SAFETY: `data.as_ptr()` is readable for `data.len()` bytes, and hc_sum only reads.
     unsafe { hc_sum(data.as_ptr(), data.len()) }

@@ -1,4 +1,4 @@
-// Integration tests
+//! Integration tests: the crate seen from outside, through its public API only.
 
 #[test]
 fn reference_frame() {

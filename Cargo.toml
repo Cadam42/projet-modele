@@ -9,6 +9,8 @@ edition = "2024"
 [workspace.lints.rust]
 # In an `unsafe fn`, every dangerous operation must still be inside an `unsafe` block
 unsafe_op_in_unsafe_fn = "deny"
+# Every public item has a `///` comment: `cargo doc --open` builds the documentation from it.
+missing_docs = "warn"
 
 [workspace.lints.clippy]
 # Every `unsafe` block must be preceded by a `// SAFETY:` comment saying why it is correct.
