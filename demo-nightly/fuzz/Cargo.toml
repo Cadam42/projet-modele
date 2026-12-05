@@ -1,0 +1,22 @@
+[package]
+name = "demo-nightly-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+demo-nightly = { path = ".." }
+
+[[bin]]
+name = "parse_frame"
+path = "fuzz_targets/parse_frame.rs"
+test = false
+doc = false
+bench = false
+
+# Separate workspace: the fuzz crate is built only by `cargo fuzz`.
+[workspace]

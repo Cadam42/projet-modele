@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["rust-calls-c", "c-calls-rust/rust"]
+members = ["rust-calls-c", "c-calls-rust/rust", "demo-nightly"]
+exclude = ["demo-nightly/fuzz"]
 
 [workspace.package]
 version = "0.1.0"
