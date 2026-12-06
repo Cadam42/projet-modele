@@ -14,6 +14,10 @@ pub fn read_word(frame: &[u8], offset: usize) -> Option<u32> {
     let ptr = frame.as_ptr().wrapping_add(offset).cast::<u32>();
     // SAFETY: `offset..offset + 4` is inside `frame` (checked above).
     Some(u32::from_le(unsafe { ptr.read() }))
+    // Fix (Miri): `read` needs a 4-byte aligned pointer. Without `unsafe`, after `let end`:
+    //     let bytes = frame.get(offset..end)?;
+    //     Some(u32::from_le_bytes(bytes.try_into().ok()?))
+    // Or keep the `unsafe` block and call `ptr.read_unaligned()`.
 }
 
 /// A decoded frame.
@@ -34,6 +38,7 @@ pub fn parse_frame(data: &[u8]) -> Option<Frame<'_>> {
     Some(Frame {
         label,
         payload: &rest[..usize::from(length)],
+        // Fix (fuzz): `payload: rest.get(..usize::from(length))?,` returns `None` instead of panicking.
     })
 }
 

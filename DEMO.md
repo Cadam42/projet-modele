@@ -57,7 +57,7 @@ cargo fuzz run parse_frame
 Le fuzzer génère des millions d'entrées et garde celles qui explorent du code nouveau. En quelques secondes :
 
 ```
-thread '<unnamed>' panicked at demo-nightly/src/lib.rs:36:23
+thread '<unnamed>' panicked at demo-nightly/src/lib.rs:40:23
 Test unit written to .../fuzz/artifacts/parse_frame/crash-...
 ```
 
