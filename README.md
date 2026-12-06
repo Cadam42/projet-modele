@@ -4,7 +4,7 @@ Dépôt de départ pour un projet Rust qui cohabite avec du code C : toolchain f
 
 ```
 projet-modele/
-├─ rust-calls-c/      du Rust qui réutilise une bibliothèque C existante
+├─ rust-calls-c/      du Rust qui réutilise une bibliothèque C existante (voir son README)
 ├─ c-calls-rust/      une application C (Makefile) qui intègre un module Rust (voir son README)
 ├─ ci/verify.sh       tous les contrôles qualité, en local comme en CI
 ├─ Cargo.toml         workspace : réglages communs aux deux parties Rust, dont les lints
