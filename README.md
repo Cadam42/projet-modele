@@ -71,7 +71,7 @@ La dernière ligne affichée est `== All green`.
 
 ## Avec Docker
 
-À la place de l'installation ci-dessus, sur cette branche. Il faut seulement Docker, et le réseau au premier lancement, qui construit l'image (compter quelques minutes).
+À la place de l'installation ci-dessus, sur cette branche. Il faut seulement Docker, et le réseau au premier lancement, qui construit l'image (compter quelques minutes). Ensuite, le réseau n'est plus nécessaire : l'image n'est reconstruite que si `Dockerfile` ou `rust-toolchain.toml` changent.
 
 ```bash
 ./ci/docker.sh          # lance ci/verify.sh dans le conteneur
