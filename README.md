@@ -69,6 +69,17 @@ La dernière ligne affichée est `== All green`.
 
 **5. Éditeur** : VS Code avec l'extension `rust-analyzer` (et, sous Windows, l'extension WSL, en ouvrant le dossier depuis WSL). Le dossier `.vscode/` règle rust-analyzer pour afficher les lints clippy en direct.
 
+## Avec Docker
+
+À la place de l'installation ci-dessus, sur cette branche. Il faut seulement Docker, et le réseau au premier lancement, qui construit l'image (compter quelques minutes).
+
+```bash
+./ci/docker.sh          # lance ci/verify.sh dans le conteneur
+./ci/docker.sh bash     # ouvre un terminal dans le conteneur, pour cargo, make...
+```
+
+L'image contient Rust 1.100.1, gcc, g++, make, cargo-deny, cargo-llvm-cov et cbindgen. Elle ne contient pas le code : le dossier du dépôt est monté dans le conteneur, et on l'édite sur le poste comme d'habitude. Le `target/` du conteneur est dans un volume Docker, séparé de celui du poste.
+
 ## Au quotidien
 
 Depuis la racine :
