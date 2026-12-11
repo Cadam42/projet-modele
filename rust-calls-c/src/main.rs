@@ -1,6 +1,6 @@
 //! Demo: computes the checksum of a frame with the C library.
 
+// Kept minimal: `main` is not run by the tests, so its lines count as uncovered.
 fn main() {
-    let frame = [0x01u8, 0x02, 0x03, 0xFF];
-    println!("sum of {frame:?} = {}", rust_calls_c::sum(&frame));
+    println!("{}", rust_calls_c::report(&[0x01, 0x02, 0x03, 0xFF]));
 }

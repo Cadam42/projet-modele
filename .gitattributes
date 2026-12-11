@@ -1,0 +1,4 @@
+# Cargo checks the SHA-256 of every vendored file: no line-ending conversion.
+/vendor/** -text
+# A script with CRLF line endings does not run on Linux.
+*.sh text eol=lf

@@ -20,6 +20,11 @@ pub fn sum(data: &[u8]) -> u32 {
     unsafe { hc_sum(data.as_ptr(), data.len()) }
 }
 
+/// One-line report printed by the demo: the frame and its checksum.
+pub fn report(frame: &[u8]) -> String {
+    format!("sum of {frame:?} = {}", sum(frame))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -37,5 +42,10 @@ mod tests {
     #[test]
     fn sum_large() {
         assert_eq!(sum(&[255; 300]), 76_500);
+    }
+
+    #[test]
+    fn report_shows_frame_and_sum() {
+        assert_eq!(report(&[1, 2, 3, 255]), "sum of [1, 2, 3, 255] = 261");
     }
 }

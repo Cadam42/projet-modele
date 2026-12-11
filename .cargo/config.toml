@@ -1,0 +1,7 @@
+# Dependencies are read from vendor/, never from the network.
+# After a change in a [dependencies] section: see "Travailler hors ligne" in README.md.
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "vendor"

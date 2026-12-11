@@ -1,2 +1,4 @@
-target/
-c-calls-rust/app
+# Anchored with /: vendor/cc has a source folder named target.
+/target/
+/c-calls-rust/app
+/c-calls-rust/app-cpp

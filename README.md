@@ -1,20 +1,30 @@
 # Projet modèle Rust
 
-Dépôt de départ pour un projet Rust qui cohabite avec du code C : toolchain figée, règles de formatage et de lints, tests, couverture, contrôle des dépendances et script de CI. Il montre les deux sens de l'interopérabilité :
+Dépôt de départ pour un projet Rust qui cohabite avec du code C ou C++ : toolchain figée, règles de formatage et de lints, tests, couverture, contrôle des dépendances et script de CI. Il montre les deux sens de l'interopérabilité :
 
 ```
 projet-modele/
 ├─ rust-calls-c/      du Rust qui réutilise une bibliothèque C existante (voir son README)
-├─ c-calls-rust/      une application C (Makefile) qui intègre un module Rust (voir son README)
+├─ c-calls-rust/      une application C et une C++ (Makefile) qui intègrent un module Rust (voir son README)
 ├─ ci/verify.sh       tous les contrôles qualité, en local comme en CI
 ├─ Cargo.toml         workspace : réglages communs aux deux parties Rust, dont les lints
 ├─ rust-toolchain.toml version de Rust figée et composants nécessaires
+├─ vendor/            sources des dépendances, pour compiler sans réseau
+├─ .cargo/config.toml dit à cargo de lire vendor/ au lieu de crates.io
 ├─ rustfmt.toml       formatage
 ├─ clippy.toml        réglages des lints
 └─ deny.toml          règles sur les dépendances
 ```
 
-Le dépôt se compile et se teste sur le PC (Linux x86_64). La compilation pour la cible embarquée viendra dans une version suivante.
+Le dépôt se compile et se teste sur le PC (Linux x86_64).
+
+## Les branches
+
+| Branche | Contenu |
+|---|---|
+| `main` | le projet modèle, sur la version stable de Rust, sans Docker |
+| `docker` | `main`, plus un `Dockerfile` : le même environnement de développement sur tous les postes, sans rien installer d'autre que Docker |
+| `demo-miri-fuzz` | `main`, plus deux bugs volontaires que les tests ne voient pas, et les outils qui les trouvent, Miri et cargo-fuzz (voir `DEMO.md`) |
 
 ## Installation
 
@@ -41,11 +51,12 @@ rustup toolchain install
 rustc --version     # doit afficher la version de rust-toolchain.toml
 ```
 
-**3. Outils Cargo** : contrôle des dépendances et couverture. `--locked` et `--version` donnent exactement le même outil sur tous les postes.
+**3. Outils Cargo** : contrôle des dépendances, couverture et génération du header C. `--locked` et `--version` donnent exactement le même outil sur tous les postes.
 
 ```bash
 cargo install cargo-deny --version 0.22.2 --locked
 cargo install cargo-llvm-cov --version 0.9.2 --locked
+cargo install cbindgen --version 0.29.4 --locked
 ```
 
 **4. Vérifier l'installation** : tous les contrôles doivent passer.
@@ -66,15 +77,39 @@ Depuis la racine :
 |---|---|
 | tout compiler | `cargo build` |
 | lancer la démo Rust → C | `cargo run -p rust-calls-c` |
-| lancer la démo C → Rust | `make -C c-calls-rust run` |
+| lancer les démos C → Rust et C++ → Rust | `make -C c-calls-rust run` |
 | tous les tests | `cargo test` |
 | les tests d'une crate, d'un fichier, un test | `cargo test -p api-c`, `cargo test -p api-c --test api`, `cargo test add_ok` |
 | formater le code | `cargo fmt` |
 | les lints | `cargo clippy --all-targets` |
 | la documentation, dans le navigateur | `cargo doc --no-deps --open` (dans `target/doc/`) |
 | la couverture, rapport HTML | `cargo llvm-cov --workspace --html` (dans `target/llvm-cov/html/`) |
-| les dépendances | `cargo deny check` |
+| les dépendances | `cargo deny check` (sans réseau : `cargo deny --offline check`) |
 | tout, avant de pousser | `./ci/verify.sh` |
+
+## Couverture
+
+`ci/verify.sh` affiche le taux de couverture, sans seuil : aucun taux ne fait échouer le script. Le taux compte tous les tests lancés par `cargo test` (unitaires et intégration), sauf les doctests.
+
+Les tests n'exécutent pas `main`, dont les lignes comptent donc à 0 %. D'où un `main` réduit au minimum : la logique va dans la bibliothèque (`src/lib.rs`), où elle est testée.
+
+## Travailler hors ligne
+
+Les sources des dépendances sont dans `vendor/`, et `.cargo/config.toml` dit à cargo de les y lire. Une fois la toolchain et les outils installés, `./ci/verify.sh` va au bout sans réseau.
+
+Sans réseau, cargo-deny contrôle les dépendances avec la dernière base de vulnérabilités téléchargée. `ci/verify.sh` essaie de la mettre à jour à chaque lancement et signale quand il n'y arrive pas. Deux limites :
+
+- il faut l'avoir téléchargée au moins une fois (`cargo deny fetch db`, ou la copie d'un autre poste : `~/.cargo/advisory-dbs/`) ;
+- au bout de 90 jours sans mise à jour, cargo-deny la refuse (réglage `maximum-db-staleness` de `deny.toml`).
+
+**Ajouter une dépendance** demande le réseau, une fois : écrire la ligne dans le `Cargo.toml` de la crate, puis, depuis la racine :
+
+```bash
+cargo vendor        # télécharge les sources dans vendor/ et met Cargo.lock à jour
+cargo check
+```
+
+`Cargo.lock` et `vendor/` vont dans le même commit. Les fichiers de `vendor/` ne se modifient pas : cargo vérifie leur somme de contrôle, et `.gitattributes` empêche Git de convertir leurs fins de ligne.
 
 ## Règles du projet
 
@@ -86,7 +121,7 @@ Elles sont vérifiées automatiquement par `ci/verify.sh`.
 - **Tout élément public est documenté** par un commentaire `///`, avec un exemple sous `# Examples` quand c'est utile. Ces exemples sont des doctests : `cargo test` les compile et les exécute, donc la documentation ne peut pas diverger du code. La couverture ne les compte pas (il faudrait la version nightly de Rust).
 - **Arithmétique vérifiée** : `checked_add` et équivalents plutôt que `+` quand le résultat peut déborder.
 - **Dépendances** : seulement crates.io, licences de la liste de `deny.toml`, aucune vulnérabilité connue.
-- **Interface C** : le header de `c-calls-rust` est écrit à la main et se met à jour dans le même commit que le code Rust (voir `c-calls-rust/README.md`).
+- **Interface C** : le header de `c-calls-rust` est généré par cbindgen à partir du code Rust, et gardé dans le dépôt. Il se régénère dans le même commit que le code Rust (voir `c-calls-rust/README.md`).
 
 Les lints sont réglés dans `Cargo.toml` (section `[workspace.lints]`), avec une ligne d'explication pour chacun.
 
@@ -114,4 +149,4 @@ pipeline {
 }
 ```
 
-`cargo deny check` télécharge la base de vulnérabilités RustSec à chaque lancement : la machine de CI a besoin d'un accès à github.com, ou d'une copie locale de la base.
+Le script télécharge la base de vulnérabilités RustSec à chaque lancement : la machine de CI a besoin d'un accès à github.com, ou d'une copie de la base (voir « Travailler hors ligne »).

@@ -38,7 +38,7 @@ pub fn sum(data: &[u8]) -> u32 {
 
 - La déclaration `extern` est **privée**. Le reste du code n'appelle que `sum`, qui prend une slice : le pointeur et la longueur viennent forcément de la même slice, et le cas d'une slice vide est couvert.
 - Le bloc `unsafe` est le seul endroit où le contrat de `hc_sum` est engagé. Le commentaire `// SAFETY:` dit pourquoi il est respecté. Les lints du workspace l'exigent (`undocumented_unsafe_blocks`), et chaque bloc ne contient qu'une opération `unsafe` (`multiple_unsafe_ops_per_block`).
-- La déclaration est écrite à la main d'après `c/sum.h`. Comme `api_c.h` dans l'autre sens, **rien ne vérifie qu'elle correspond au header** : une erreur de type compile sans avertissement. Toute modification de `sum.h` se reporte dans `src/lib.rs` dans le même commit.
+- La déclaration est écrite à la main d'après `c/sum.h`. **Rien ne vérifie qu'elle correspond au header** : une erreur de type compile sans avertissement. Toute modification de `sum.h` se reporte dans `src/lib.rs` dans le même commit.
 
 Pour un vrai header de plusieurs dizaines de fonctions, `bindgen` écrit ces déclarations à partir du header C (`bindgen c/sum.h -o src/bindings.rs`). C'est le pendant de `cbindgen`. On relit le fichier généré et on le garde dans le dépôt, comme pour le header de `c-calls-rust`.
 
