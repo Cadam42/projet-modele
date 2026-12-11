@@ -1,4 +1,5 @@
 [toolchain]
-# Demo branch only (see DEMO.md): Miri and cargo-fuzz need nightly. main stays on 1.100.1.
+# Demo branch only (see DEMO.md): Miri needs nightly, and so does cargo-fuzz with AddressSanitizer.
+# main stays on 1.100.1.
 channel = "nightly-2026-12-05"
 components = ["clippy", "rustfmt", "rust-src", "llvm-tools", "miri"]

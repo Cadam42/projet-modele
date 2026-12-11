@@ -1,8 +1,10 @@
 # Démo Miri et cargo-fuzz (branche `demo-miri-fuzz`)
 
-Cette branche ajoute au projet modèle la crate `demo-nightly`. Elle contient deux bugs que `cargo test` ne voit pas : une lecture mal alignée dans du code `unsafe`, et un panic sur une trame mal formée. Les deux outils qui les trouvent demandent la version nightly de Rust, d'où cette branche à part : `rust-toolchain.toml` y est passé en `nightly-2026-12-05`, et `main` reste sur la 1.100.1.
+Cette branche ajoute au projet modèle la crate `demo-nightly`. Elle contient deux bugs que `cargo test` ne voit pas : une lecture mal alignée dans du code `unsafe`, et un panic sur une trame mal formée. Miri, qui trouve le premier, demande la version nightly de Rust. cargo-fuzz, qui trouve le second, ne la demande que pour AddressSanitizer, qu'il active par défaut. D'où cette branche à part : `rust-toolchain.toml` y est passé en `nightly-2026-12-05`, et `main` reste sur la 1.100.1.
 
 ## Préparer, une fois, avec le réseau
+
+Cette branche n'a pas le `.cargo/config.toml` de `main` : cargo y lit crates.io et non `vendor/`, parce que Miri et cargo-fuzz ont besoin de dépendances qui ne sont pas dans `vendor/`.
 
 ```sh
 git switch demo-miri-fuzz
@@ -65,9 +67,17 @@ L'entrée fautive est enregistrée. `cargo fuzz fmt parse_frame fuzz/artifacts/p
 
 Correction : `payload: rest.get(..usize::from(length))?,` renvoie `None` au lieu de paniquer. Relancé avec `-- -max_total_time=30`, le fuzzer ne trouve plus rien.
 
+**Sans nightly** : `-s none` désactive AddressSanitizer, et cargo-fuzz tourne alors sur la version stable du projet.
+
+```sh
+cargo +1.100.1 fuzz run -s none parse_frame
+```
+
+Il trouve le même panic, qui vient du contrôle des bornes par Rust. AddressSanitizer reste utile dès que le code fuzzé contient de l'`unsafe` ou du C : il détecte les accès mémoire invalides qui ne provoquent pas de panic.
+
 Le fichier `crash-...` devient naturellement un test de non-régression. Le même principe s'applique à tout décodeur qui lit des données venues de l'extérieur : trames ARINC429, liaison série.
 
 ## À retenir
 
 - Les tests vérifient les cas auxquels on a pensé. Miri vérifie que ces mêmes cas ne cachent pas de comportement indéfini. Le fuzzer cherche les cas auxquels on n'a pas pensé.
-- Les deux demandent nightly et restent des outils de poste ou de CI, pas de production.
+- Miri demande nightly, cargo-fuzz seulement avec AddressSanitizer. Les deux restent des outils de poste ou de CI, pas de production.

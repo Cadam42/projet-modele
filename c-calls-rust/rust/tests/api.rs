@@ -1,4 +1,4 @@
-// Integration tests
+//! Integration tests: the exported functions called as the C application calls them.
 
 use std::ffi::CStr;
 

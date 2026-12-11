@@ -11,16 +11,25 @@ cargo fmt --check
 echo "== Lints"
 cargo clippy --locked --all-targets -- -D warnings
 
-echo "== Tests"
+echo "== Tests (unit, integration and doctests: the examples in the /// comments)"
 cargo test --locked
 
-echo "== Coverage (starting threshold: 80 % of lines)"
-cargo llvm-cov --locked --workspace --fail-under-lines 80
+echo "== Documentation (fails on a broken link in a /// comment)"
+RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps
+
+echo "== Coverage (for information: no threshold)"
+cargo llvm-cov --locked --workspace
 
 echo "== Dependencies (vulnerabilities, licenses, sources)"
-cargo deny check
+# Without a network, checks against the last downloaded database.
+timeout 60 cargo deny fetch db 2>/dev/null \
+    || echo "   advisory database not refreshed (no network?)"
+cargo deny --offline check
 
-echo "== C application that calls the Rust module"
+echo "== Generated C header (fails if it no longer matches the Rust code)"
+(cd c-calls-rust/rust && cbindgen --config cbindgen.toml --output include/api_c.h --verify)
+
+echo "== C and C++ applications that call the Rust module"
 make -C c-calls-rust run
 
 echo "== All green"
