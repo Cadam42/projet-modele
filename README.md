@@ -122,6 +122,25 @@ cargo check
 
 `Cargo.lock` et `vendor/` vont dans le même commit. Les fichiers de `vendor/` ne se modifient pas : cargo vérifie leur somme de contrôle, et `.gitattributes` empêche Git de convertir leurs fins de ligne.
 
+## Ne garder qu'un des deux sens
+
+Un projet réel n'a souvent besoin que d'un sens : du C ou du C++ qui appelle du Rust (`c-calls-rust/`), ou du Rust qui réutilise du C (`rust-calls-c/`). Pour retirer l'autre, depuis la racine :
+
+**Garder `c-calls-rust/`** (du C ou du C++ appelle du Rust) :
+
+1. Supprimer le dossier : `git rm -r rust-calls-c`.
+2. Dans `Cargo.toml`, ne laisser que `members = ["c-calls-rust/rust"]`.
+3. `cargo vendor` : la seule dépendance, `cc`, servait à `rust-calls-c` ; `vendor/` se vide. `.cargo/config.toml` reste, pour la première dépendance que vous ajouterez.
+
+**Garder `rust-calls-c/`** (du Rust réutilise du C) :
+
+1. Supprimer le dossier : `git rm -r c-calls-rust`.
+2. Dans `Cargo.toml`, ne laisser que `members = ["rust-calls-c"]`.
+3. Dans `ci/verify.sh`, retirer les deux dernières étapes avant `All green` : « Generated C header » et « C and C++ applications ». cbindgen devient inutile.
+4. `cargo vendor` ne change rien : `cc` sert toujours.
+
+Dans les deux cas, terminer par `cargo check` puis `./ci/verify.sh`, et committer `Cargo.lock` et `vendor/` avec le reste. Mettre aussi à jour l'arborescence en haut de ce README. Les lignes de `.gitignore` qui visent `c-calls-rust/` peuvent rester.
+
 ## Règles du projet
 
 Elles sont vérifiées automatiquement par `ci/verify.sh`.
