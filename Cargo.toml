@@ -17,11 +17,12 @@ missing_docs = "warn"
 undocumented_unsafe_blocks = "deny"
 # One dangerous operation per `unsafe` block: one justification per operation.
 multiple_unsafe_ops_per_block = "deny"
-# `.unwrap()` stops the program (panic) if the value is absent or an error.
+# `.unwrap()` stops the program (panic) without saying why. `.expect()` is allowed: its message
+# says why the value is always there, and the review checks that reasoning.
 unwrap_used = "warn"
-# Same for `.expect()`, which panics with a message.
-expect_used = "warn"
 # Explicit `panic!`: stops the program; a panic escaping an `extern "C"` function causes an abort.
 panic = "warn"
-# Operations (`+`, `-`, `*`, `/`...) that can overflow or panic: prefer `checked_*`.
-arithmetic_side_effects = "warn"
+
+# An overflow panics in release builds too, instead of wrapping silently.
+[profile.release]
+overflow-checks = true

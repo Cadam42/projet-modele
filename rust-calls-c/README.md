@@ -47,7 +47,6 @@ Pour un vrai header de plusieurs dizaines de fonctions, `bindgen` écrit ces dé
 Ici `build.rs` compile `c/sum.c`, pour que l'exemple soit autonome. Quand la bibliothèque existe déjà, compilée par son propre build, `build.rs` ne compile plus rien : il dit seulement à cargo où la trouver.
 
 ```rust
-#[expect(clippy::expect_used, reason = "a build script reports errors by panicking")]
 fn main() {
     // Folder that holds libsum.a, given by the caller: HC_LIB_DIR=/opt/hc/lib cargo build
     let dir = std::env::var("HC_LIB_DIR").expect("HC_LIB_DIR: folder of libsum.a");
@@ -57,7 +56,7 @@ fn main() {
 }
 ```
 
-`cc` disparaît alors des `[build-dependencies]`. Le `#[expect]` est nécessaire parce que les lints du workspace s'appliquent aussi à `build.rs`, et que `expect` y est signalé. Or un script de build n'a pas d'autre moyen de signaler une erreur que de paniquer : cargo affiche alors le message et arrête le build.
+`cc` disparaît alors des `[build-dependencies]`. Le message de l'`expect` dit quoi fournir : un script de build n'a pas d'autre moyen de signaler une erreur que de paniquer, et cargo affiche alors le message puis arrête le build.
 
 ## Ce que Miri ne voit pas
 

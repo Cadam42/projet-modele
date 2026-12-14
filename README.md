@@ -136,9 +136,9 @@ Elles sont vérifiées automatiquement par `ci/verify.sh`.
 
 - **Code formaté** par `cargo fmt`. On ne discute pas la mise en forme en revue.
 - **Chaque bloc `unsafe` est précédé d'un `// SAFETY:`** qui explique pourquoi il est correct. Chaque `unsafe fn` documente son contrat dans une section `/// # Safety`.
-- **Pas de panique dans le code livré** : pas de `unwrap()`, `expect()` ni `panic!` hors des tests. Une fonction appelée depuis le C renvoie un code d'erreur.
+- **Pas de panique cachée dans le code livré** : pas de `unwrap()` ni de `panic!` hors des tests. `expect()` est admis quand son message dit pourquoi la valeur est toujours là (`expect("length checked above")`), ce que la revue vérifie. Une fonction appelée depuis le C ne panique pas : elle renvoie un code d'erreur.
 - **Tout élément public est documenté** par un commentaire `///`, avec un exemple sous `# Examples` quand c'est utile. Ces exemples sont des doctests : `cargo test` les compile et les exécute, donc la documentation ne peut pas diverger du code. La couverture ne les compte pas (il faudrait la version nightly de Rust).
-- **Arithmétique vérifiée** : `checked_add` et équivalents plutôt que `+` quand le résultat peut déborder.
+- **Débordements détectés** : `overflow-checks = true` aussi en release, donc un débordement arrête le programme au lieu de donner un résultat faux. `checked_add` et équivalents quand le débordement est un cas à traiter, par exemple sur une valeur venue de l'extérieur.
 - **Dépendances** : seulement crates.io, licences de la liste de `deny.toml`, aucune vulnérabilité connue.
 - **Interface C** : le header de `c-calls-rust` est généré par cbindgen à partir du code Rust, et gardé dans le dépôt. Il se régénère dans le même commit que le code Rust (voir `c-calls-rust/README.md`).
 
