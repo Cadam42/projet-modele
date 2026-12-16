@@ -8,13 +8,18 @@ yanked = "deny"
 
 [licenses]
 # Licenses accepted for dependencies; to be validated with the legal department.
-allow = ["MIT", "Apache-2.0"]
+# Unicode-3.0: unicode-ident, pulled in by cbindgen (build time only).
+allow = ["MIT", "Apache-2.0", "Unicode-3.0"]
 # Our own crates are not published: no license to check.
 private = { ignore = true }
+# cbindgen (build.rs only, not linked into the library) is under MPL-2.0.
+exceptions = [{ allow = ["MPL-2.0"], crate = "cbindgen" }]
 
 [bans]
 # One version per crate: less code to audit.
 multiple-versions = "deny"
+# cbindgen (build.rs only) brings its own versions of syn and winnow.
+skip-tree = [{ crate = "cbindgen@0.29.4" }]
 # Forbid dependencies with a "*" version.
 wildcards = "deny"
 

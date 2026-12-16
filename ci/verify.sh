@@ -5,6 +5,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Read before any cargo command: the build rewrites the header.
+header=c-calls-rust/rust/include/api_c.h
+before=$(cat "$header")
+
 echo "== Formatting"
 cargo fmt --check
 
@@ -27,7 +31,7 @@ timeout 60 cargo deny fetch db 2>/dev/null \
 cargo deny --offline check
 
 echo "== Generated C header (fails if it no longer matches the Rust code)"
-(cd c-calls-rust/rust && cbindgen --config cbindgen.toml --output include/api_c.h --verify)
+[ "$before" = "$(cat "$header")" ] || { echo "$header was out of date: the build rewrote it, commit it."; exit 1; }
 
 echo "== C and C++ applications that call the Rust module"
 make -C c-calls-rust run

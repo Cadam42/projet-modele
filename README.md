@@ -56,7 +56,6 @@ rustc --version     # doit afficher la version de rust-toolchain.toml
 ```bash
 cargo install cargo-deny --version 0.22.2 --locked
 cargo install cargo-llvm-cov --version 0.9.2 --locked
-cargo install cbindgen --version 0.29.4 --locked
 ```
 
 **4. Vérifier l'installation** : tous les contrôles doivent passer.
@@ -125,7 +124,7 @@ Un projet réel n'a souvent besoin que d'un sens : du C ou du C++ qui appelle du
 
 1. Supprimer le dossier : `git rm -r c-calls-rust`.
 2. Dans `Cargo.toml`, ne laisser que `members = ["rust-calls-c"]`.
-3. Dans `ci/verify.sh`, retirer les deux dernières étapes avant `All green` : « Generated C header » et « C and C++ applications ». cbindgen devient inutile.
+3. Dans `ci/verify.sh`, retirer les deux dernières étapes avant `All green` : « Generated C header » et « C and C++ applications ». Le `build.rs` qui lance cbindgen disparaît avec le dossier.
 4. `cargo vendor` ne change rien : `cc` sert toujours.
 
 Dans les deux cas, terminer par `cargo check` puis `./ci/verify.sh`, et committer `Cargo.lock` et `vendor/` avec le reste. Mettre aussi à jour l'arborescence en haut de ce README. Les lignes de `.gitignore` qui visent `c-calls-rust/` peuvent rester.
@@ -140,7 +139,7 @@ Elles sont vérifiées automatiquement par `ci/verify.sh`.
 - **Tout élément public est documenté** par un commentaire `///`, avec un exemple sous `# Examples` quand c'est utile. Ces exemples sont des doctests : `cargo test` les compile et les exécute, donc la documentation ne peut pas diverger du code. La couverture ne les compte pas (il faudrait la version nightly de Rust).
 - **Débordements détectés** : `overflow-checks = true` aussi en release, donc un débordement arrête le programme au lieu de donner un résultat faux. `checked_add` et équivalents quand le débordement est un cas à traiter, par exemple sur une valeur venue de l'extérieur.
 - **Dépendances** : seulement crates.io, licences de la liste de `deny.toml`, aucune vulnérabilité connue.
-- **Interface C** : le header de `c-calls-rust` est généré par cbindgen à partir du code Rust, et gardé dans le dépôt. Il se régénère dans le même commit que le code Rust (voir `c-calls-rust/README.md`).
+- **Interface C** : le header de `c-calls-rust` est généré à chaque build par cbindgen (`build.rs`) à partir du code Rust, et gardé dans le dépôt. Il se committe avec le code Rust (voir `c-calls-rust/README.md`).
 
 Les lints sont réglés dans `Cargo.toml` (section `[workspace.lints]`), avec une ligne d'explication pour chacun.
 

@@ -10,7 +10,8 @@ c-calls-rust/
 └─ rust/
    ├─ Cargo.toml         crate-type = ["staticlib", "rlib"]
    ├─ src/lib.rs         les fonctions exportées (extern "C", #[unsafe(no_mangle)])
-   ├─ cbindgen.toml      les réglages de cbindgen, qui génère le header
+   ├─ build.rs           lance cbindgen, qui génère le header
+   ├─ cbindgen.toml      les réglages de cbindgen
    └─ include/api_c.h    le header généré, que les applications C et C++ incluent
 ```
 
@@ -33,11 +34,7 @@ cd rust && cargo rustc --lib --crate-type staticlib -- --print native-static-lib
 
 ## Le header est généré par cbindgen
 
-`cbindgen` lit `src/lib.rs` et écrit `rust/include/api_c.h`. Après une modification d'une fonction exportée, d'un type ou d'un commentaire `///`, le régénérer depuis `rust/` :
-
-```bash
-cbindgen --config cbindgen.toml --output include/api_c.h
-```
+`rust/build.rs` lance `cbindgen` à chaque build : il lit `src/lib.rs` et écrit `rust/include/api_c.h`, seulement si son contenu change. Aucune commande à lancer, aucun outil à installer : `cbindgen` est une dépendance de build (`[build-dependencies]`), figée par `Cargo.lock` et copiée dans `vendor/` comme les autres. Elle est sous licence MPL-2.0, acceptée pour elle seule dans `deny.toml`, et n'est pas liée à la bibliothèque.
 
 Ce qu'il produit :
 
@@ -46,24 +43,20 @@ Ce qu'il produit :
 - les commentaires `///` du code Rust, recopiés tels quels, dont les sections `# Safety` et les exemples en Rust ;
 - les gardes `extern "C"` pour le C++ (option `cpp_compat`).
 
-Le header est gardé dans le dépôt : il se relit en revue, et le build n'a pas besoin de cbindgen.
+Le header est gardé dans le dépôt : un changement d'interface se relit en revue.
 
 ### Comparé à un header écrit à la main
 
 | | Écrit à la main | Généré par cbindgen |
 |---|---|---|
 | Accord avec le code Rust | rien ne le vérifie | vérifié par `ci/verify.sh` |
-| Après une modification | deux fichiers à changer | une commande à lancer |
+| Après une modification | deux fichiers à changer | rien : le build régénère le header |
 | Commentaires | écrits pour le lecteur C | ceux du code Rust, avec leurs exemples en Rust |
-| Outil à installer | aucun | cbindgen, seulement pour qui modifie l'interface |
+| Outil à installer | aucun | aucun : dépendance de build |
 
 L'interface est la même dans les deux cas : mêmes fonctions, mêmes types. La différence est l'accord avec le code Rust. Si un header écrit à la main déclare `int64_t a` alors que Rust attend un `i32`, tout compile et le programme peut même sembler fonctionner : l'erreur reste invisible tant que les valeurs restent petites.
 
-`ci/verify.sh` lance la même commande avec `--verify`. Elle échoue (« Bindings changed ») si le header du dépôt ne correspond plus au code Rust :
-
-```bash
-cbindgen --config cbindgen.toml --output include/api_c.h --verify
-```
+`ci/verify.sh` compare le header avant et après la compilation : il échoue si le header du dépôt ne correspondait plus au code Rust. Le build l'a alors réécrit, il reste à le committer.
 
 ## Appeler le module depuis le C++
 
